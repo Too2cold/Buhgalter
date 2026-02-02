@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="AI Конструктор отчетов для 1С:Предприятие 8.3 - создавайте внешние отчеты с помощью искусственного интеллекта">
+    <title>1С Report Constructor | AI Конструктор Отчетов</title>
+    <link rel="stylesheet" href="index.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <div class="logo-icon">📊</div>
+                <h1>1C Report<span>AI</span></h1>
+            </div>
+
+            <nav class="nav-menu">
+                <button class="nav-item active" data-tab="constructor">
+                    <span class="nav-icon">🛠️</span>
+                    Конструктор
+                </button>
+                <button class="nav-item" data-tab="templates">
+                    <span class="nav-icon">📋</span>
+                    Шаблоны
+                </button>
+                <button class="nav-item" data-tab="history">
+                    <span class="nav-icon">📁</span>
+                    История
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="version-badge">v1.0.0</div>
+                <p>1С:Предприятие 8.3</p>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <h2 id="page-title">Конструктор отчетов</h2>
+                    <p class="header-subtitle">Опишите отчет — AI поможет его создать</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" id="btn-preview">
+                        👁️ Превью
+                    </button>
+                    <button class="btn btn-secondary" id="btn-export">
+                        📄 XML
+                    </button>
+                    <button class="btn btn-primary" id="btn-export-erf">
+                        ⬇️ Скачать .erf
+                    </button>
+                </div>
+            </header>
+
+            <!-- Content Area -->
+            <div class="content-wrapper tab-content" id="tab-constructor">
+                <!-- Chat Panel -->
+                <section class="panel chat-panel">
+                    <div class="panel-header">
+                        <h3>💬 AI Ассистент</h3>
+                        <button class="btn-icon" id="btn-clear-chat" title="Очистить чат">🗑️</button>
+                    </div>
+
+                    <div class="chat-messages" id="chat-messages">
+                        <div class="message assistant">
+                            <div class="message-avatar">🤖</div>
+                            <div class="message-content">
+                                <p>Привет! Я помогу создать отчет для 1С. Опишите, какой отчет вам нужен, или выберите
+                                    готовый шаблон.</p>
+                                <div class="quick-actions">
+                                    <button class="quick-btn" data-template="sales">📈 Отчет по продажам</button>
+                                    <button class="quick-btn" data-template="balance">📊 Баланс</button>
+                                    <button class="quick-btn" data-template="osv">📋 ОСВ</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="chat-input-container">
+                        <textarea class="chat-input" id="chat-input"
+                            placeholder="Опишите отчет, например: 'Отчет по продажам за период с группировкой по контрагентам'"
+                            rows="2"></textarea>
+                        <button class="btn btn-primary btn-send" id="btn-send">
+                            <span>Отправить</span>
+                            <span class="send-icon">➤</span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Editor Panel -->
+                <section class="panel editor-panel">
+                    <div class="panel-header">
+                        <h3>📝 Структура отчета</h3>
+                        <button class="btn-icon" id="btn-add-field" title="Добавить поле">➕</button>
+                    </div>
+
+                    <div class="editor-content">
+                        <!-- Report Info -->
+                        <div class="editor-section">
+                            <h4>Основные данные</h4>
+                            <div class="form-group">
+                                <label for="report-name">Название отчета</label>
+                                <input type="text" id="report-name" class="form-input" placeholder="Мой отчет"
+                                    value="НовыйОтчет">
+                            </div>
+                            <div class="form-group">
+                                <label for="report-desc">Описание</label>
+                                <textarea id="report-desc" class="form-input" rows="2"
+                                    placeholder="Описание отчета"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Data Source -->
+                        <div class="editor-section">
+                            <h4>Источник данных</h4>
+                            <div class="form-group">
+                                <label for="data-source">Тип источника</label>
+                                <select id="data-source" class="form-input">
+                                    <option value="query">Запрос</option>
+                                    <option value="table">Таблица значений</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="query-text">Текст запроса</label>
+                                <textarea id="query-text" class="form-input code-input" rows="4"
+                                    placeholder="ВЫБРАТЬ&#10;    *&#10;ИЗ&#10;    Документ.РеализацияТоваровУслуг"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Fields -->
+                        <div class="editor-section">
+                            <h4>Поля отчета</h4>
+                            <div class="fields-list" id="fields-list">
+                                <!-- Fields will be added dynamically -->
+                            </div>
+                            <button class="btn btn-ghost btn-add-field" id="btn-add-field-bottom">
+                                ➕ Добавить поле
+                            </button>
+                        </div>
+
+                        <!-- Groupings -->
+                        <div class="editor-section">
+                            <h4>Группировки</h4>
+                            <div class="groupings-list" id="groupings-list">
+                                <!-- Groupings will be added dynamically -->
+                            </div>
+                            <button class="btn btn-ghost" id="btn-add-grouping">
+                                ➕ Добавить группировку
+                            </button>
+                        </div>
+
+                        <!-- Parameters -->
+                        <div class="editor-section">
+                            <h4>Параметры</h4>
+                            <div class="params-list" id="params-list">
+                                <!-- Parameters will be added dynamically -->
+                            </div>
+                            <button class="btn btn-ghost" id="btn-add-param">
+                                ➕ Добавить параметр
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Preview Panel -->
+                <section class="panel preview-panel" id="preview-panel">
+                    <div class="panel-header">
+                        <h3>👁️ Предпросмотр</h3>
+                        <button class="btn-icon" id="btn-refresh-preview" title="Обновить">🔄</button>
+                    </div>
+
+                    <div class="preview-content" id="preview-content">
+                        <div class="preview-placeholder">
+                            <div class="preview-icon">📊</div>
+                            <p>Добавьте поля для предпросмотра отчета</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Templates Tab -->
+            <div class="content-wrapper tab-content" id="tab-templates" style="display: none;">
+                <section class="panel templates-panel" style="width: 100%;">
+                    <div class="panel-header">
+                        <h3>📋 Готовые шаблоны отчетов</h3>
+                    </div>
+                    <div class="templates-grid">
+                        <div class="template-card" data-template="sales">
+                            <div class="template-icon">📈</div>
+                            <h4>Отчет по продажам</h4>
+                            <p>Анализ продаж с группировкой по контрагентам и периодам</p>
+                            <button class="btn btn-primary btn-sm">Применить</button>
+                        </div>
+                        <div class="template-card" data-template="balance">
+                            <div class="template-icon">📊</div>
+                            <h4>Баланс</h4>
+                            <p>Остатки по счетам бухгалтерского учета</p>
+                            <button class="btn btn-primary btn-sm">Применить</button>
+                        </div>
+                        <div class="template-card" data-template="osv">
+                            <div class="template-icon">📋</div>
+                            <h4>Оборотно-сальдовая ведомость</h4>
+                            <p>ОСВ с начальным и конечным сальдо, оборотами</p>
+                            <button class="btn btn-primary btn-sm">Применить</button>
+                        </div>
+                        <div class="template-card" data-template="inventory">
+                            <div class="template-icon">📦</div>
+                            <h4>Остатки товаров</h4>
+                            <p>Текущие остатки на складах по номенклатуре</p>
+                            <button class="btn btn-primary btn-sm">Применить</button>
+                        </div>
+                        <div class="template-card" data-template="priceCheck">
+                            <div class="template-icon">🔍</div>
+                            <h4>Сверка цен поставщиков</h4>
+                            <p>Сравнение цен накладных с проверочными ценами. Выявление расхождений.</p>
+                            <button class="btn btn-primary btn-sm">Применить</button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- History Tab -->
+            <div class="content-wrapper tab-content" id="tab-history" style="display: none;">
+                <section class="panel history-panel" style="width: 100%;">
+                    <div class="panel-header">
+                        <h3>📁 История отчетов</h3>
+                        <button class="btn-icon" id="btn-clear-history" title="Очистить историю">🗑️</button>
+                    </div>
+                    <div class="history-list" id="history-list">
+                        <div class="history-empty">
+                            <div class="preview-icon">📂</div>
+                            <p>История пуста</p>
+                            <p class="text-muted">Созданные отчеты будут сохраняться здесь</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Export Modal -->
+    <div class="modal" id="export-modal">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Экспорт схемы компоновки</h3>
+                <button class="btn-icon modal-close" id="modal-close">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="export-info">
+                    <div class="info-icon">ℹ️</div>
+                    <p>Будет сгенерирован XML-файл схемы компоновки данных (СКД), который можно импортировать в
+                        Конфигуратор 1С.</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="export-filename">Имя файла</label>
+                    <input type="text" id="export-filename" class="form-input" value="report_scheme.xml">
+                </div>
+
+                <div class="export-preview">
+                    <h4>Предпросмотр XML</h4>
+                    <pre class="xml-preview" id="xml-preview"></pre>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="btn-copy-xml">📋 Копировать</button>
+                <button class="btn btn-primary" id="btn-download-xml">⬇️ Скачать XML</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Field Modal -->
+    <div class="modal" id="add-field-modal">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h3>Добавить поле</h3>
+                <button class="btn-icon modal-close">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="field-name">Имя поля</label>
+                    <input type="text" id="field-name" class="form-input" placeholder="Контрагент">
+                </div>
+                <div class="form-group">
+                    <label for="field-title">Заголовок</label>
+                    <input type="text" id="field-title" class="form-input" placeholder="Контрагент">
+                </div>
+                <div class="form-group">
+                    <label for="field-type">Тип данных</label>
+                    <select id="field-type" class="form-input">
+                        <option value="Строка">Строка</option>
+                        <option value="Число">Число</option>
+                        <option value="Дата">Дата</option>
+                        <option value="Булево">Булево</option>
+                        <option value="СправочникСсылка">Справочник</option>
+                        <option value="ДокументСсылка">Документ</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="field-is-resource">
+                        <span>Ресурс (итоговое поле)</span>
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary modal-close">Отмена</button>
+                <button class="btn btn-primary" id="btn-confirm-add-field">Добавить</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="templates.js"></script>
+    <script src="report-generator.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
